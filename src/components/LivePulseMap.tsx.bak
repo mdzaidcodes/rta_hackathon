@@ -1,0 +1,445 @@
+// import { useState, useRef, useEffect } from "react";
+// import { Zone, communityData } from "@/data/mockData";
+// import { School, MapPin, Car, ParkingCircle, ZoomIn, ArrowLeft, GripVertical } from "lucide-react";
+
+// interface SchoolData {
+//   id: string;
+//   name: string;
+//   students: number;
+//   congestionIndex: number;
+//   coordinates: { x: number; y: number };
+// }
+
+// // Mock schools for each community (temporary data)
+// const communitySchools: Record<string, SchoolData[]> = {
+//   al_safa_first: [
+//     { id: 'safa-1', name: 'Al Safa Primary School', students: 1800, congestionIndex: 24.2, coordinates: { x: 25, y: 30 } },
+//     { id: 'safa-2', name: 'Dubai British School', students: 2200, congestionIndex: 22.1, coordinates: { x: 55, y: 35 } },
+//     { id: 'safa-3', name: 'GEMS Al Safa', students: 1950, congestionIndex: 20.8, coordinates: { x: 40, y: 60 } },
+//     { id: 'safa-4', name: 'Safa Community School', students: 1906, congestionIndex: 19.5, coordinates: { x: 70, y: 55 } },
+//   ],
+//   al_qusais_first: [
+//     { id: 'qusais-1', name: 'Al Qusais Model School', students: 2400, congestionIndex: 23.5, coordinates: { x: 30, y: 25 } },
+//     { id: 'qusais-2', name: 'The Westminster School', students: 2100, congestionIndex: 21.8, coordinates: { x: 60, y: 30 } },
+//     { id: 'qusais-3', name: 'GEMS Modern Academy', students: 2800, congestionIndex: 22.4, coordinates: { x: 45, y: 55 } },
+//     { id: 'qusais-4', name: 'Delhi Private School', students: 3200, congestionIndex: 20.1, coordinates: { x: 75, y: 65 } },
+//   ],
+//   al_barsha_first: [
+//     { id: 'barsha-1', name: 'GEMS World Academy', students: 2500, congestionIndex: 16.2, coordinates: { x: 35, y: 35 } },
+//     { id: 'barsha-2', name: 'American School of Dubai', students: 2800, congestionIndex: 15.8, coordinates: { x: 65, y: 40 } },
+//     { id: 'barsha-3', name: 'Al Barsha British School', students: 2100, congestionIndex: 14.9, coordinates: { x: 50, y: 65 } },
+//   ],
+//   al_garhoud: [
+//     { id: 'garhoud-1', name: 'Cambridge High School', students: 3500, congestionIndex: 14.2, coordinates: { x: 30, y: 30 } },
+//     { id: 'garhoud-2', name: 'Emirates International School', students: 3200, congestionIndex: 13.1, coordinates: { x: 60, y: 45 } },
+//     { id: 'garhoud-3', name: 'Deira International School', students: 2900, congestionIndex: 11.8, coordinates: { x: 45, y: 70 } },
+//   ],
+//   oud_metha: [
+//     { id: 'oud-1', name: 'Dubai English Speaking College', students: 2800, congestionIndex: 13.5, coordinates: { x: 35, y: 35 } },
+//     { id: 'oud-2', name: 'Indian High School', students: 4200, congestionIndex: 12.8, coordinates: { x: 55, y: 50 } },
+//     { id: 'oud-3', name: 'Pakistan Islamia School', students: 3100, congestionIndex: 10.5, coordinates: { x: 70, y: 65 } },
+//   ],
+//   dubai_investment_park: [
+//     { id: 'dip-1', name: 'DIP British School', students: 1800, congestionIndex: 5.2, coordinates: { x: 40, y: 35 } },
+//     { id: 'dip-2', name: 'Greenfield Community School', students: 2100, congestionIndex: 4.8, coordinates: { x: 60, y: 55 } },
+//     { id: 'dip-3', name: 'GEMS Founders School', students: 1950, congestionIndex: 4.1, coordinates: { x: 35, y: 70 } },
+//   ],
+// };
+
+// interface LivePulseMapProps {
+//   zones: Zone[];
+//   activeBottleneck: string | null;
+// }
+
+// interface DragState {
+//   id: string;
+//   offsetX: number;
+//   offsetY: number;
+// }
+
+// export const LivePulseMap = ({
+//   zones,
+//   activeBottleneck,
+// }: LivePulseMapProps) => {
+//   const [selectedCommunity, setSelectedCommunity] = useState<string | null>(null);
+//   const [zonePositions, setZonePositions] = useState<Record<string, { x: number; y: number }>>({});
+//   const [dragging, setDragging] = useState<DragState | null>(null);
+//   const containerRef = useRef<HTMLDivElement>(null);
+
+//   // Initialize positions from zone data
+//   useEffect(() => {
+//     const initialPositions: Record<string, { x: number; y: number }> = {};
+//     zones.forEach(zone => {
+//       initialPositions[zone.id] = { x: zone.coordinates.x, y: zone.coordinates.y };
+//     });
+//     setZonePositions(initialPositions);
+//   }, [zones]);
+
+//   const handleMouseDown = (e: React.MouseEvent, zoneId: string) => {
+//     if (e.button !== 0) return;
+//     e.preventDefault();
+//     e.stopPropagation();
+    
+//     const rect = containerRef.current?.getBoundingClientRect();
+//     if (!rect) return;
+    
+//     const currentPos = zonePositions[zoneId] || { x: 50, y: 50 };
+//     const offsetX = (e.clientX - rect.left) / rect.width * 100 - currentPos.x;
+//     const offsetY = (e.clientY - rect.top) / rect.height * 100 - currentPos.y;
+    
+//     setDragging({ id: zoneId, offsetX, offsetY });
+//   };
+
+//   const handleMouseMove = (e: React.MouseEvent) => {
+//     if (!dragging || !containerRef.current) return;
+    
+//     const rect = containerRef.current.getBoundingClientRect();
+//     const x = Math.max(5, Math.min(95, (e.clientX - rect.left) / rect.width * 100 - dragging.offsetX));
+//     const y = Math.max(5, Math.min(95, (e.clientY - rect.top) / rect.height * 100 - dragging.offsetY));
+    
+//     setZonePositions(prev => ({
+//       ...prev,
+//       [dragging.id]: { x, y }
+//     }));
+//   };
+
+//   const handleMouseUp = () => {
+//     setDragging(null);
+//   };
+
+//   const getStatusGlow = (status: Zone["status"]) => {
+//     switch (status) {
+//       case "optimal":
+//         return "shadow-glow-green";
+//       case "warning":
+//         return "shadow-[0_0_12px_rgba(251,191,36,0.4)]";
+//       case "critical":
+//         return "shadow-glow-red";
+//     }
+//   };
+
+//   const getCongestionColor = (index: number) => {
+//     if (index >= 15) return "text-status-critical";
+//     if (index >= 10) return "text-[hsl(var(--school-zone-amber))]";
+//     return "text-status-optimal";
+//   };
+
+//   const getCongestionBg = (index: number) => {
+//     if (index >= 15) return "bg-status-critical/10 border-status-critical/30";
+//     if (index >= 10) return "bg-[hsl(var(--school-zone-amber))]/10 border-[hsl(var(--school-zone-amber))]/30";
+//     return "bg-status-optimal/10 border-status-optimal/30";
+//   };
+
+//   const selectedCommunityData = selectedCommunity 
+//     ? communityData.find(c => c.id === selectedCommunity) 
+//     : null;
+
+//   const schools = selectedCommunity ? communitySchools[selectedCommunity] || [] : [];
+
+//   // Zoomed-in view for a specific community
+//   if (selectedCommunity && selectedCommunityData) {
+//     return (
+//       <div className="relative w-full h-full min-h-[400px] bg-gradient-to-br from-secondary/30 to-muted/30 rounded-xl border border-border overflow-hidden">
+//         {/* Grid background */}
+//         <div className="absolute inset-0 opacity-10">
+//           <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+//             <defs>
+//               <pattern id="grid-detail" width="30" height="30" patternUnits="userSpaceOnUse">
+//                 <path d="M 30 0 L 0 0 0 30" fill="none" stroke="currentColor" strokeWidth="0.5" className="text-primary" />
+//               </pattern>
+//             </defs>
+//             <rect width="100%" height="100%" fill="url(#grid-detail)" />
+//           </svg>
+//         </div>
+
+//         {/* Animated traffic lines - Red (congested) and Blue (flowing) */}
+//         <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full">
+//           {/* Main roads */}
+//           <path d="M 10 50 Q 30 45 50 50 T 90 50" fill="none" stroke="hsl(var(--border))" strokeWidth="2" opacity="0.3" />
+//           <path d="M 50 10 Q 55 30 50 50 T 50 90" fill="none" stroke="hsl(var(--border))" strokeWidth="2" opacity="0.3" />
+          
+//           {/* Static RED congested flow lines - slow animation */}
+//           <path d="M 10 50 Q 30 45 50 50 T 90 50" fill="none" stroke="hsl(var(--status-critical))" strokeWidth="1.5" strokeDasharray="4 6" className="animate-flow-red-slow" opacity="0.6" />
+          
+//           {/* Static BLUE flowing traffic lines - fast animation */}
+//           <path d="M 50 10 Q 55 30 50 50 T 50 90" fill="none" stroke="hsl(var(--rta-blue))" strokeWidth="1.5" strokeDasharray="4 6" className="animate-flow-blue-fast" opacity="0.6" />
+          
+//           {/* Secondary roads */}
+//           <path d="M 20 30 L 80 70" fill="none" stroke="hsl(var(--border))" strokeWidth="1" opacity="0.2" />
+//           <path d="M 80 30 L 20 70" fill="none" stroke="hsl(var(--border))" strokeWidth="1" opacity="0.2" />
+          
+//           {/* Red swiggly congestion line - slow animation */}
+//           <path d="M 15 35 Q 25 30 35 35 T 55 35 T 75 35 T 85 35" fill="none" stroke="hsl(var(--status-critical))" strokeWidth="1" className="animate-flow-red-slow" opacity="0.5" />
+          
+//           {/* Blue smooth flow line - fast animation */}
+//           <path d="M 15 65 Q 25 70 35 65 T 55 65 T 75 65 T 85 65" fill="none" stroke="hsl(var(--rta-blue))" strokeWidth="1" className="animate-flow-blue-fast" opacity="0.5" />
+//         </svg>
+
+//         {/* School markers */}
+//         {schools.map((school) => (
+//           <div
+//             key={school.id}
+//             className="absolute transform -translate-x-1/2 -translate-y-1/2 z-10 transition-all duration-300 hover:scale-105"
+//             style={{ left: `${school.coordinates.x}%`, top: `${school.coordinates.y}%` }}
+//           >
+//             <div className={`relative flex flex-col items-center gap-1.5 p-3 rounded-lg bg-card/95 backdrop-blur-sm border ${getCongestionBg(school.congestionIndex)} min-w-[160px] cursor-pointer hover:shadow-lg`}>
+//               <div className="flex items-center gap-2">
+//                 <School className={`w-4 h-4 ${getCongestionColor(school.congestionIndex)}`} />
+//                 <span className="text-xs font-semibold text-foreground truncate max-w-[120px]">{school.name}</span>
+//               </div>
+//               <div className="flex items-center gap-3 text-[10px]">
+//                 <span className="text-muted-foreground">{school.students.toLocaleString()} students</span>
+//                 <span className={`font-bold ${getCongestionColor(school.congestionIndex)}`}>CI: {school.congestionIndex}</span>
+//               </div>
+//             </div>
+//           </div>
+//         ))}
+
+//         {/* Back button */}
+//         <button
+//           onClick={() => setSelectedCommunity(null)}
+//           className="absolute top-4 left-4 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-card/95 backdrop-blur-sm border border-border hover:bg-accent transition-colors cursor-pointer z-20"
+//         >
+//           <ArrowLeft className="w-4 h-4 text-primary" />
+//           <span className="text-sm font-medium text-foreground">Back to Overview</span>
+//         </button>
+
+//         {/* Community title */}
+//         <div className="absolute top-4 right-4 flex flex-col items-end gap-1 px-3 py-2 rounded-lg bg-card/95 backdrop-blur-sm border border-border z-20">
+//           <div className="flex items-center gap-2">
+//             <ZoomIn className="w-4 h-4 text-primary" />
+//             <span className="text-sm font-bold text-foreground">{selectedCommunityData.name}</span>
+//           </div>
+//           <div className="text-[10px] text-muted-foreground">
+//             {selectedCommunityData.students.toLocaleString()} students • {selectedCommunityData.schools} schools
+//           </div>
+//           <div className={`text-xs font-semibold ${getCongestionColor(selectedCommunityData.congestionIndex.average)}`}>
+//             Congestion Index: {selectedCommunityData.congestionIndex.average}
+//           </div>
+//         </div>
+
+//         {/* Legend */}
+//         <div className="absolute bottom-4 left-4 flex flex-col gap-2 px-3 py-2 rounded-lg bg-card/95 backdrop-blur-sm border border-border text-xs z-20">
+//           <div className="flex items-center gap-3">
+//             <div className="flex items-center gap-1.5">
+//               <div className="w-8 h-0.5 bg-status-critical animate-pulse" />
+//               <span className="text-muted-foreground text-[10px]">Congested</span>
+//             </div>
+//             <div className="flex items-center gap-1.5">
+//               <div className="w-8 h-0.5 bg-[hsl(var(--rta-blue))]" />
+//               <span className="text-muted-foreground text-[10px]">Flowing</span>
+//             </div>
+//           </div>
+//         </div>
+//       </div>
+//     );
+//   }
+
+//   // Main overview with all communities
+//   return (
+//     <div 
+//       ref={containerRef}
+//       className="relative w-full h-full min-h-[400px] bg-gradient-to-br from-secondary/30 to-muted/30 rounded-xl border border-border overflow-hidden select-none"
+//       onMouseMove={handleMouseMove}
+//       onMouseUp={handleMouseUp}
+//       onMouseLeave={handleMouseUp}
+//     >
+//       {/* Map background pattern */}
+//       <div className="absolute inset-0 opacity-10">
+//         <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+//           <defs>
+//             <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+//               <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" strokeWidth="0.5" className="text-primary" />
+//             </pattern>
+//           </defs>
+//           <rect width="100%" height="100%" fill="url(#grid)" />
+//         </svg>
+//       </div>
+
+//       {/* Dubai stylized map with animated traffic lines */}
+//       <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full">
+//         {/* Main roads */}
+//         <path d="M 5 40 L 95 40" fill="none" stroke="hsl(var(--border))" strokeWidth="1.5" opacity="0.4" />
+//         <path d="M 5 60 L 95 60" fill="none" stroke="hsl(var(--border))" strokeWidth="1.5" opacity="0.4" />
+//         <path d="M 30 5 L 30 95" fill="none" stroke="hsl(var(--border))" strokeWidth="1.5" opacity="0.4" />
+//         <path d="M 70 5 L 70 95" fill="none" stroke="hsl(var(--border))" strokeWidth="1.5" opacity="0.4" />
+
+//         {/* Connection lines between zones - color based on congestion levels */}
+//         {zones.map((zone, i) => {
+//           const pos1 = zonePositions[zone.id] || zone.coordinates;
+//           return zones.slice(i + 1).map((otherZone) => {
+//             const pos2 = zonePositions[otherZone.id] || otherZone.coordinates;
+            
+//             // Determine congestion level
+//             const zone1Level = zone.status === 'critical' ? 2 : zone.status === 'warning' ? 1 : 0;
+//             const zone2Level = otherZone.status === 'critical' ? 2 : otherZone.status === 'warning' ? 1 : 0;
+//             const avgCongestion = (zone1Level + zone2Level) / 2;
+            
+//             // More congestion = more red, less congestion = more blue
+//             let color, animClass;
+//             if (avgCongestion >= 1.5) {
+//               color = 'hsl(var(--status-critical))';
+//               animClass = 'animate-flow-red-slow';
+//             } else if (avgCongestion >= 0.5) {
+//               color = 'hsl(var(--school-zone-amber))';
+//               animClass = 'animate-flow-amber-medium';
+//             } else {
+//               color = 'hsl(var(--rta-blue))';
+//               animClass = 'animate-flow-blue-fast';
+//             }
+            
+//             const midX = (pos1.x + pos2.x) / 2;
+//             const midY = (pos1.y + pos2.y) / 2;
+//             const controlOffset = 5;
+//             return (
+//               <path
+//                 key={`connection-${zone.id}-${otherZone.id}`}
+//                 d={`M ${pos1.x} ${pos1.y} Q ${midX + controlOffset} ${midY - controlOffset} ${pos2.x} ${pos2.y}`}
+//                 fill="none"
+//                 stroke={color}
+//                 strokeWidth="1"
+//                 strokeDasharray="3 3"
+//                 className={animClass}
+//                 opacity="0.4"
+//               />
+//             );
+//           });
+//         })}
+
+//         {/* Diagonal roads */}
+//         <path d="M 15 20 L 85 80" fill="none" stroke="hsl(var(--border))" strokeWidth="0.8" opacity="0.25" />
+//         <path d="M 85 20 L 15 80" fill="none" stroke="hsl(var(--border))" strokeWidth="0.8" opacity="0.25" />
+
+//         {/* School zone amber circles - animated based on congestion */}
+//         {zones.map((zone) => {
+//           const pos = zonePositions[zone.id] || zone.coordinates;
+//           const animClass = zone.status === 'critical' ? 'animate-pulse' : '';
+//           return (
+//             <circle key={`zone-${zone.id}`} cx={pos.x} cy={pos.y} r="6" fill="hsl(var(--school-zone-amber))" opacity={zone.status === "critical" ? 0.25 : 0.12} className={animClass} />
+//           );
+//         })}
+
+//         {/* Traffic flow particles - color and speed based on congestion */}
+//         {zones.map((zone, i) => {
+//           const pos = zonePositions[zone.id] || zone.coordinates;
+//           const isCongested = zone.status === 'critical' || zone.status === 'warning';
+//           const dotColor = isCongested ? 'fill-status-critical' : 'fill-[hsl(var(--rta-blue))]';
+//           const animSpeed = isCongested ? 'flow-dot-slow' : 'flow-dot-fast';
+//           return (
+//             <g key={`flow-${zone.id}`}>
+//               <circle cx={pos.x - 4} cy={pos.y} r="0.8" className={`${dotColor} ${animSpeed}`} style={{ animationDelay: `${i * 0.3}s` }} />
+//               <circle cx={pos.x + 4} cy={pos.y} r="0.8" className={`${dotColor} ${animSpeed}-delayed`} style={{ animationDelay: `${i * 0.5}s` }} />
+//             </g>
+//           );
+//         })}
+//       </svg>
+
+//       {/* Community Zone markers - SMALLER & DRAGGABLE */}
+//       {zones.map((zone) => {
+//         const pos = zonePositions[zone.id] || zone.coordinates;
+        
+//         return (
+//           <div
+//             key={zone.id}
+//             className={`absolute transform -translate-x-1/2 -translate-y-1/2 transition-transform duration-100 ${activeBottleneck === zone.id ? "scale-105 z-30" : "z-10"} ${dragging?.id === zone.id ? "cursor-grabbing z-40" : "cursor-grab"} cursor-grab active:cursor-grabbing`}
+//             style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
+//             onMouseDown={(e) => handleMouseDown(e, zone.id)}
+//           >
+//             <div className={`relative flex flex-col items-center p-3 rounded-lg bg-card/95 backdrop-blur-sm border ${zone.status === "critical" ? "border-status-critical" : zone.status === "warning" ? "border-[hsl(var(--school-zone-amber))]" : "border-primary/30"} ${getStatusGlow(zone.status)} transition-all duration-300 min-w-[160px] max-w-[180px] hover:scale-105`}>
+//               {/* Drag handle */}
+//               <div className="absolute -top-0.5 left-1/2 -translate-x-1/2 p-0.5 rounded pointer-events-none">
+//                 <GripVertical className="w-3 h-3 text-muted-foreground/50" />
+//               </div>
+
+//               {/* Header */}
+//               <div className="flex items-center gap-2 mt-1">
+//                 <School className={`w-4 h-4 ${zone.status === "critical" ? "text-status-critical" : zone.status === "warning" ? "text-[hsl(var(--school-zone-amber))]" : "text-primary"}`} />
+//                 <span className="text-xs font-semibold text-foreground leading-tight">{zone.name.replace(/\s*\(\d+\)/, '')}</span>
+//               </div>
+
+//               {/* Metrics */}
+//               <div className="flex items-center gap-3 mt-2 text-[10px]">
+//                 <div className="flex flex-col items-center">
+//                   <span className="text-muted-foreground">Flow</span>
+//                   <span className="font-medium">{zone.flowRate}c/m</span>
+//                 </div>
+//                 <div className="w-px h-4 bg-border/50" />
+//                 <div className="flex flex-col items-center">
+//                   <span className="text-muted-foreground">Dwell</span>
+//                   <span className={`font-medium ${zone.dwellTime > 50 ? "text-status-critical" : zone.dwellTime > 40 ? "text-[hsl(var(--school-zone-amber))]" : "text-status-optimal"}`}>{zone.dwellTime}s</span>
+//                 </div>
+//               </div>
+
+//               {/* Paid lane compact */}
+//               {zone.paidLaneActive && (
+//                 <div className="flex items-center gap-2 mt-2 pt-2 border-t border-border/30 text-[9px]">
+//                   <div className="flex items-center gap-1">
+//                     <Car className="w-3 h-3 text-[hsl(var(--paid-lane-blue))]" />
+//                     <span className="text-muted-foreground">{zone.paidLaneUsage}/{zone.paidLaneCapacity}</span>
+//                   </div>
+//                   <div className="flex items-center gap-1">
+//                     <ParkingCircle className="w-3 h-3 text-[hsl(var(--free-zone-green))]" />
+//                     <span className="text-muted-foreground">{zone.remoteZoneCapacity ? zone.remoteZoneCapacity - (zone.paidLaneUsage || 0) : 0}</span>
+//                   </div>
+//                 </div>
+//               )}
+
+//               {/* Illegal stops warning - compact */}
+//               {zone.illegalStops && zone.illegalStops > 5 && (
+//                 <div className="w-full mt-2 px-2 py-1 rounded bg-status-critical/10 text-[9px] text-status-critical font-medium text-center">
+//                   ⚠️ {zone.illegalStops} illegal
+//                 </div>
+//               )}
+
+//               {/* Zoom button at bottom */}
+//               <button
+//                 onClick={() => setSelectedCommunity(zone.id)}
+//                 className="w-full mt-2 pt-2 border-t border-border/30 flex items-center justify-center gap-1.5 text-[10px] text-primary hover:text-primary/80 transition-colors"
+//               >
+//                 <ZoomIn className="w-3 h-3" />
+//                 <span className="font-medium">View Details</span>
+//               </button>
+
+//               {/* Status indicator dot */}
+//               <div className={`absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full ${zone.status === "critical" ? "bg-status-critical status-pulse" : zone.status === "warning" ? "bg-[hsl(var(--school-zone-amber))]" : "bg-status-optimal"}`} />
+//             </div>
+//           </div>
+//         );
+//       })}
+
+//       {/* Legend */}
+//       <div className="absolute bottom-4 left-4 flex flex-col gap-1.5 px-2.5 py-2 rounded-lg bg-card/95 backdrop-blur-sm border border-border text-[10px]">
+//         <div className="flex items-center gap-3">
+//           <div className="flex items-center gap-1">
+//             <div className="w-2 h-2 rounded-full bg-status-optimal" />
+//             <span className="text-muted-foreground">Optimal</span>
+//           </div>
+//           <div className="flex items-center gap-1">
+//             <div className="w-2 h-2 rounded-full bg-[hsl(var(--school-zone-amber))]" />
+//             <span className="text-muted-foreground">Warning</span>
+//           </div>
+//           <div className="flex items-center gap-1">
+//             <div className="w-2 h-2 rounded-full bg-status-critical" />
+//             <span className="text-muted-foreground">Critical</span>
+//           </div>
+//         </div>
+//         <div className="flex items-center gap-3 pt-1 border-t border-border/50">
+//           <div className="flex items-center gap-1">
+//             <div className="w-6 h-0.5 bg-status-critical animate-pulse" />
+//             <span className="text-muted-foreground">Congested</span>
+//           </div>
+//           <div className="flex items-center gap-1">
+//             <div className="w-6 h-0.5 bg-[hsl(var(--rta-blue))]" />
+//             <span className="text-muted-foreground">Flowing</span>
+//           </div>
+//         </div>
+//       </div>
+
+//       {/* Map title */}
+//       <div className="absolute top-4 left-4 flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-card/95 backdrop-blur-sm border border-border">
+//         <MapPin className="w-3.5 h-3.5 text-primary" />
+//         <span className="text-xs font-medium text-foreground">Dubai School Zones • Drag to reposition</span>
+//       </div>
+//     </div>
+//   );
+// };

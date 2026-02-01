@@ -1,0 +1,424 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* RTA Official Theme - Red, Blue, White with Peach Background */
+    --background: 28 50% 96%;  /* Soft peach/off-white */
+    --foreground: 215 25% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 215 25% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 25% 15%;
+
+    /* RTA Red - Primary Brand Color */
+    --primary: 356 82% 48%;  /* #D71921 RTA Red */
+    --primary-foreground: 0 0% 100%;
+
+    /* RTA Blue - Secondary */
+    --secondary: 204 100% 37%;  /* RTA Blue */
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 28 40% 94%;  /* Light peach */
+    --muted-foreground: 215 15% 45%;
+
+    /* Accent - lighter peach */
+    --accent: 28 60% 92%;
+    --accent-foreground: 356 82% 48%;  /* RTA Red text on accent */
+
+    /* Critical/alert */
+    --destructive: 356 82% 48%;  /* Use RTA Red for destructive */
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 28 30% 90%;
+    --input: 28 30% 90%;
+    --ring: 356 82% 48%;  /* RTA Red for focus rings */
+
+    --radius: 0.625rem;
+
+    /* Custom RTA tokens */
+    --rta-red: 356 82% 48%;  /* #D71921 */
+    --rta-red-light: 356 82% 60%;
+    --rta-red-dark: 356 82% 35%;
+    
+    --rta-blue: 204 100% 37%;
+    --rta-blue-light: 204 70% 50%;
+    --rta-blue-dark: 204 100% 25%;
+    
+    --school-zone-amber: 38 95% 50%;
+    --school-zone-amber-light: 38 100% 65%;
+    --school-zone-orange: 28 95% 55%;
+    
+    --paid-lane-blue: 204 100% 50%;
+    --free-zone-green: 142 70% 45%;
+    
+    /* Status colors for school zones */
+    --status-optimal: 142 70% 45%;       /* Free flowing */
+    --status-warning: 38 95% 50%;        /* Moderate congestion */
+    --status-critical: 356 82% 48%;      /* RTA Red for critical */
+    --status-info: 204 100% 50%;         /* RTA Blue for info */
+    --status-enforcement: 28 95% 50%;    /* Enforcement active */
+
+    /* Terminal styling */
+    --terminal-bg: 220 20% 10%;
+    --terminal-text: 142 70% 60%;
+    --terminal-dim: 142 30% 40%;
+
+    /* Map styling */
+    --map-bg: 210 25% 97%;
+    --map-zone-active: 204 100% 37%;
+    --map-zone-idle: 210 15% 85%;
+    --map-flow-pulse: 204 100% 60%;
+
+    /* Glow effects */
+    --glow-blue: 0 0 20px hsl(204 100% 50% / 0.4);
+    --glow-red: 0 0 20px hsl(4 90% 48% / 0.4);
+    --glow-green: 0 0 20px hsl(142 70% 45% / 0.4);
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 220 20% 8%;
+    --foreground: 210 20% 95%;
+
+    --card: 220 20% 12%;
+    --card-foreground: 210 20% 95%;
+
+    --popover: 220 20% 12%;
+    --popover-foreground: 210 20% 95%;
+
+    --primary: 204 100% 50%;
+    --primary-foreground: 220 20% 8%;
+
+    --secondary: 220 20% 18%;
+    --secondary-foreground: 210 20% 90%;
+
+    --muted: 220 15% 20%;
+    --muted-foreground: 215 15% 60%;
+
+    --accent: 220 20% 18%;
+    --accent-foreground: 210 20% 90%;
+
+    --destructive: 4 80% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 15% 20%;
+    --input: 220 15% 20%;
+    --ring: 204 100% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  .font-mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+@layer components {
+  /* Pulsing flow dot animation */
+  @keyframes pulse-flow {
+    0%, 100% {
+      opacity: 0.6;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.3);
+    }
+  }
+
+  /* Animated traffic flow - RED congested (SLOW) */
+  @keyframes flow-red-slow {
+    0% {
+      stroke-dashoffset: 0;
+    }
+    100% {
+      stroke-dashoffset: -20;
+    }
+  }
+
+  /* Animated traffic flow - AMBER medium speed */
+  @keyframes flow-amber-medium {
+    0% {
+      stroke-dashoffset: 0;
+    }
+    100% {
+      stroke-dashoffset: -20;
+    }
+  }
+
+  /* Animated traffic flow - BLUE flowing (FAST) */
+  @keyframes flow-blue-fast {
+    0% {
+      stroke-dashoffset: 0;
+    }
+    100% {
+      stroke-dashoffset: 20;
+    }
+  }
+
+  .animate-flow-red-slow {
+    animation: flow-red-slow 3s linear infinite;
+  }
+
+  .animate-flow-amber-medium {
+    animation: flow-amber-medium 1.5s linear infinite;
+  }
+
+  .animate-flow-blue-fast {
+    animation: flow-blue-fast 0.8s linear infinite;
+  }
+
+  /* Particle animations - slow for congested */
+  @keyframes pulse-flow-slow {
+    0%, 100% {
+      opacity: 0.4;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.8;
+      transform: scale(1.2);
+    }
+  }
+
+  /* Particle animations - fast for flowing */
+  @keyframes pulse-flow-fast {
+    0%, 100% {
+      opacity: 0.6;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.4);
+    }
+  }
+
+  .flow-dot-slow {
+    animation: pulse-flow-slow 2.5s ease-in-out infinite;
+  }
+
+  .flow-dot-slow-delayed {
+    animation: pulse-flow-slow 2.5s ease-in-out infinite;
+    animation-delay: 0.8s;
+  }
+
+  .flow-dot-fast {
+    animation: pulse-flow-fast 1.2s ease-in-out infinite;
+  }
+
+  .flow-dot-fast-delayed {
+    animation: pulse-flow-fast 1.2s ease-in-out infinite;
+    animation-delay: 0.4s;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% {
+      box-shadow: 0 0 8px hsl(var(--rta-blue) / 0.4);
+    }
+    50% {
+      box-shadow: 0 0 20px hsl(var(--rta-blue) / 0.8);
+    }
+  }
+
+  @keyframes terminal-blink {
+    0%, 50% {
+      opacity: 1;
+    }
+    51%, 100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes typewriter {
+    from {
+      width: 0;
+    }
+    to {
+      width: 100%;
+    }
+  }
+
+  @keyframes slide-in-right {
+    from {
+      transform: translateX(20px);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes fade-in-up {
+    from {
+      transform: translateY(10px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes status-pulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  .flow-dot {
+    animation: pulse-flow 2s ease-in-out infinite;
+  }
+
+  .flow-dot-delayed {
+    animation: pulse-flow 2s ease-in-out infinite;
+    animation-delay: 0.5s;
+  }
+
+  .flow-dot-delayed-2 {
+    animation: pulse-flow 2s ease-in-out infinite;
+    animation-delay: 1s;
+  }
+
+  .glow-pulse {
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+
+  .terminal-cursor {
+    animation: terminal-blink 1s step-end infinite;
+  }
+
+  .slide-in {
+    animation: slide-in-right 0.4s ease-out forwards;
+  }
+
+  .fade-in-up {
+    animation: fade-in-up 0.3s ease-out forwards;
+  }
+
+  .status-pulse {
+    animation: status-pulse 1.5s ease-in-out infinite;
+  }
+
+  /* Glass morphism card */
+  .glass-card {
+    @apply bg-card/80 backdrop-blur-sm border border-border/50 shadow-lg;
+  }
+
+  /* Terminal styling */
+  .terminal-window {
+    background: hsl(var(--terminal-bg));
+    @apply rounded-lg overflow-hidden;
+  }
+
+  .terminal-header {
+    @apply flex items-center gap-2 px-4 py-2 bg-black/30;
+  }
+
+  .terminal-dot {
+    @apply w-3 h-3 rounded-full;
+  }
+
+  .terminal-body {
+    @apply p-4 font-mono text-sm overflow-auto;
+    color: hsl(var(--terminal-text));
+    max-height: 300px;
+  }
+
+  /* Status indicators */
+  .status-optimal {
+    @apply bg-[hsl(var(--status-optimal))];
+  }
+
+  .status-warning {
+    @apply bg-[hsl(var(--status-warning))];
+  }
+
+  .status-critical {
+    @apply bg-[hsl(var(--status-critical))];
+  }
+
+  /* Map zone styling */
+  .map-zone {
+    @apply transition-all duration-300 cursor-pointer;
+  }
+
+  .map-zone:hover {
+    filter: brightness(1.1);
+  }
+
+  .map-zone-active {
+    fill: hsl(var(--map-zone-active));
+  }
+
+  .map-zone-idle {
+    fill: hsl(var(--map-zone-idle));
+  }
+}
+
+@layer utilities {
+  .text-rta-blue {
+    color: hsl(var(--rta-blue));
+  }
+
+  .text-rta-red {
+    color: hsl(var(--rta-red));
+  }
+
+  .bg-rta-blue {
+    background-color: hsl(var(--rta-blue));
+  }
+
+  .bg-rta-red {
+    background-color: hsl(var(--rta-red));
+  }
+
+  .border-rta-blue {
+    border-color: hsl(var(--rta-blue));
+  }
+
+  .text-terminal {
+    color: hsl(var(--terminal-text));
+  }
+
+  .text-terminal-dim {
+    color: hsl(var(--terminal-dim));
+  }
+
+  .text-status-optimal {
+    color: hsl(var(--status-optimal));
+  }
+
+  .text-status-warning {
+    color: hsl(var(--status-warning));
+  }
+
+  .text-status-critical {
+    color: hsl(var(--status-critical));
+  }
+}

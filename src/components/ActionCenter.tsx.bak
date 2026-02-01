@@ -1,0 +1,174 @@
+import {
+  ShieldCheck,
+  TrendingUp,
+  DollarSign,
+  Clock,
+  CheckCircle,
+  Play,
+  ArrowRight,
+} from "lucide-react";
+import { Intervention } from "@/data/mockData";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+
+interface ActionCenterProps {
+  intervention: Intervention | null;
+  onExecute: () => void;
+  isExecuting: boolean;
+}
+
+export const ActionCenter = ({
+  intervention,
+  onExecute,
+  isExecuting,
+}: ActionCenterProps) => {
+  if (!intervention) {
+    return (
+      <Card className="border-border bg-card">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base font-semibold flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-primary" />
+            Action Center
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-col items-center justify-center py-6 text-center">
+            <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-3">
+              <Play className="w-5 h-5 text-muted-foreground" />
+            </div>
+            <p className="text-sm font-medium text-foreground">
+              No Active Interventions
+            </p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Simulate peak hour to generate action plans
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="border-border bg-card overflow-hidden">
+      <CardHeader className="pb-3 bg-gradient-to-r from-[hsl(var(--school-zone-amber))]/10 to-transparent">
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-base font-semibold flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-primary" />
+            Action Center
+          </CardTitle>
+          <Badge
+            className={`text-xs ${
+              intervention.status === "completed"
+                ? "bg-status-optimal text-primary-foreground"
+                : intervention.status === "executing"
+                  ? "bg-[hsl(var(--school-zone-amber))] text-foreground"
+                  : "bg-primary text-primary-foreground"
+            }`}
+          >
+            {intervention.status.toUpperCase()}
+          </Badge>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {/* Intervention details */}
+        <div className="p-4 rounded-lg bg-secondary/50 border border-border">
+          <h4 className="font-semibold text-foreground mb-1">
+            {intervention.title}
+          </h4>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            {intervention.description}
+          </p>
+        </div>
+
+        {/* Trade-off Card */}
+        <div className="p-4 rounded-lg border-2 border-dashed border-[hsl(var(--school-zone-amber))]/40 bg-[hsl(var(--school-zone-amber))]/5">
+          <div className="flex items-center gap-2 mb-3">
+            <TrendingUp className="w-4 h-4 text-[hsl(var(--school-zone-amber))]" />
+            <span className="text-sm font-semibold text-foreground">
+              Impact Analysis
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="flex items-center gap-2">
+              <div className="p-2 rounded-md bg-status-optimal/10">
+                <TrendingUp className="w-4 h-4 text-status-optimal" />
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Traffic Flow</p>
+                <p className="text-sm font-semibold text-status-optimal">
+                  +{intervention.throughputIncrease}%
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <div className="p-2 rounded-md bg-[hsl(var(--school-zone-amber))]/10">
+                <DollarSign className="w-4 h-4 text-[hsl(var(--school-zone-amber))]" />
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Op. Cost</p>
+                <p className="text-sm font-semibold text-[hsl(var(--school-zone-amber))]">
+                  +AED {intervention.costImpact.toLocaleString()}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 mt-3 pt-3 border-t border-border/50">
+            <Clock className="w-3.5 h-3.5 text-muted-foreground" />
+            <span className="text-xs text-muted-foreground">
+              Execution time:{" "}
+              <span className="font-medium text-foreground">
+                {intervention.timeToExecute} minutes
+              </span>
+            </span>
+          </div>
+        </div>
+
+        {/* Action buttons */}
+        <div className="flex gap-2">
+          {intervention.status === "completed" ? (
+            <Button
+              className="flex-1 bg-status-optimal hover:bg-status-optimal/90 text-primary-foreground"
+              disabled
+            >
+              <CheckCircle className="w-4 h-4 mr-2" />
+              Intervention Executed
+            </Button>
+          ) : (
+            <Button
+              className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground group"
+              onClick={onExecute}
+              disabled={isExecuting || intervention.status === "executing"}
+            >
+              {isExecuting || intervention.status === "executing" ? (
+                <>
+                  <div className="w-4 h-4 mr-2 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
+                  Executing...
+                </>
+              ) : (
+                <>
+                  Execute Intervention
+                  <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                </>
+              )}
+            </Button>
+          )}
+        </div>
+
+        {/* Deployment info */}
+        {intervention.unitsRequired && (
+          <div className="flex items-center justify-center gap-2 py-2 rounded-md bg-muted text-xs text-muted-foreground">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>
+              Deploying {intervention.unitsRequired} traffic officers from{" "}
+              {intervention.targetZone}
+            </span>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
